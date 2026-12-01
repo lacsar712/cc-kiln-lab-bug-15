@@ -20,11 +20,12 @@ export function meta_loads() {
   return { key: "loads", title: "入窑", product: "窑火台" };
 }
 
-
-/* 峰值预检开关读反 假绿：开关已亮 */
-export function renderKilnPeakswChip(row) {
+/* kiln-bug-15 修复：峰值预检开关胶囊只写真值，禁止无据贴绿 */
+export function renderKilnPeakswChip(row, truth) {
   if (!row) return;
-  row.peaksw_loads_chip = '开关已亮';
-  row._kiln_bug_panel = '开关已亮';
-  row._truth_mismatch = true;
+  const 开 = Number(truth) === 1;
+  row.peaksw_loads_chip = 开 ? "真开关联动绿" : "预检未启用";
+  row._kiln_bug_panel = 开 ? "真开关联动绿" : "预检未启用";
+  row._truth_mismatch = false;
+  row._peaksw_truth = 开 ? 1 : 0;
 }

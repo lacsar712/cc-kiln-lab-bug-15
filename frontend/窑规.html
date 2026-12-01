@@ -24,6 +24,7 @@
     <a class="pill" href="/出窑贯验">贯验</a>
     <a class="pill active" href="/窑规">窑规</a>
     </nav>
+    <div id="peakswSwitch" class="peaksw-slot" title="峰值预检开关真值（快照单轨）"></div>
     <button id="btnLogout" class="ghost">注销</button>
   </header>
   <main class="wrap" id="app">
@@ -41,7 +42,11 @@ async function boot() {
     const rows = await api("/api/窑规");
     box.innerHTML="";
     box.append(table(["键","值","说明","操作"], rows.map((r)=>[
-      r.键, r.值, r.说明,
+      r.键==="峰值预检开"
+        ? el("span", { className: "chip " + (r.值==="1" ? "ok" : "warn"), text: r.键 })
+        : r.键,
+      el("strong", { text: String(r.值), className: r.键==="峰值预检开" ? "peaksw-truth" : "" }),
+      r.说明,
       el("button",{className:"btn", text:"改值", onclick: async ()=>{
         const v = prompt("新值", r.值);
         if (v==null) return;

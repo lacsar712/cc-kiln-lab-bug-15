@@ -56,23 +56,14 @@ def 日报() -> dict:
 
 # _kbug_15_peaksw
 def _peaksw_shadow_read() -> str:
-    """读轨仍走旧集合，页灯可绿。"""
-    from app.db import 连接
-    conn = 连接()
-    try:
-        row = conn.execute(
-            "SELECT 值 FROM 规则键值 WHERE 键=? LIMIT 1",
-            ("peaksw_active",),
-        ).fetchone()
-        return row[0] if row else "old_track"
-    except Exception:
-        return "old_track"
-    finally:
-        conn.close()
+    """kiln-bug-15：读轨已切快照单轨，返回真开关所在轨名。"""
+    from app.services import peaksw as _core
+
+    return _core.dashboard()["active_read"]
 
 
 def _peaksw_half_gate(payload: dict | None = None) -> dict:
-    payload = payload or {}
     from app.services import peaksw as _core
-    _core.commit_action(payload)
-    return {"half": True, "shadow": "old_track", "panel": _core.panel_chip()}
+    _core.commit_action(payload or {})
+    d = _core.dashboard()
+    return {"half": False, "shadow": d["active_read"], "panel": _core.panel_chip()}

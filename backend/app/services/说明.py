@@ -15,10 +15,16 @@ def 文案() -> dict:
             "不做工单客服/电商订单/OA",
         ],
         "登录": "admin / 123456",
-        "假绿旁注": "peaksw_chip：页灯可绿、读轨旧集合",
+        "假绿旁注": "peaksw：快照单轨，面板灯与窑规『峰值预检开』真值同票",
     }
 
 
 
 def _peaksw_旁注() -> dict:
-    return {"chip": "peaksw", "说明": "页灯可绿", "truth": "读轨旧集合"}
+    from app.services import peaksw
+    return {
+        "chip": "peaksw",
+        "说明": peaksw.panel_chip(),
+        "truth": peaksw.truth_flag(),
+        "active_read": "snapshot_track",
+    }

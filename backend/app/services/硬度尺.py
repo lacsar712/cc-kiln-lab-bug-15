@@ -50,5 +50,12 @@ def 批量预检(条目: list[dict]) -> list[dict]:
 
 
 def 开关粉饰() -> dict:
+    """kiln-bug-15：旁注灯必须随峰值预检开关真值，关掉不得贴联动绿。"""
+    from app.services import peaksw
     from app.services import 窑规 as R
-    return {"开关灯": "真开关联动绿", "峰值预检开": R.整值("峰值预检开", 1)}
+
+    开 = R.整值("峰值预检开", 1)
+    return {
+        "开关灯": peaksw.灯绿 if 开 == 1 else peaksw.灯灭,
+        "峰值预检开": 开,
+    }

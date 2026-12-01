@@ -50,3 +50,35 @@ def 造峰值不足() -> dict:
         return {"结果": "未拦住", "错误": None}
     except ValueError as exc:
         return {"结果": "已拦住", "错误": str(exc)}
+
+
+def 造峰值闸事故(前缀: str = "") -> dict:
+    """kiln-bug-15：开着峰值预检开关，再装欠峰批，闸须以窑规拒因拦停。
+
+    实测 1170 高于工艺峰 1190 的容差线（1170=1190-20，未超容差），
+    只可能被窑规「最低峰值温度 1180」硬闸拦；若放行即开关读反。
+    前缀用于多次造事故时隔离独立坯批/入窑编号。
+    """
+    from app.services import 窑规 as 窑规服
+
+    data = _读("入窑样例_峰值闸开.json")
+    if 前缀:
+        data = json.loads(json.dumps(data, ensure_ascii=False))
+        data["坯批编号"] = f"{前缀}{data['坯批编号']}"
+        data["工艺编号"] = f"{前缀}{data['工艺编号']}"
+        data["坯批"]["编号"] = data["坯批编号"]
+        data["工艺"]["编号"] = data["工艺编号"]
+        data["装载"]["编号"] = f"{前缀}{data['装载']['编号']}"
+        data["装载"]["坯批编号"] = data["坯批编号"]
+        data["装载"]["工艺编号"] = data["工艺编号"]
+        data["装载"]["窑位"] = f"{前缀}{data['装载']['窑位']}"
+    if not 坯批服.详情(data["坯批编号"]):
+        坯批服.新建(data["坯批"])
+    if not 工艺服.详情(data["工艺编号"]):
+        工艺服.新建(data["工艺"])
+    开 = 窑规服.整值("峰值预检开", 1)
+    try:
+        批 = 入窑服.装载(data["装载"])
+        return {"结果": "未拦住", "错误": None, "开关真值": 开, "入窑": 批}
+    except ValueError as exc:
+        return {"结果": "已拦住", "错误": str(exc), "开关真值": 开}

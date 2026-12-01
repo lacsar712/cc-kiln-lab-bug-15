@@ -133,3 +133,10 @@ html, body {
   content: ""; position: absolute; left: -19px; top: 4px; width: 10px; height: 10px;
   border-radius: 50%; background: var(--accent);
 }
+
+/* kiln-bug-15 峰值预检开关胶囊：真值着色，关=琥珀非绿 */
+.peaksw-slot { display: flex; align-items: center; gap: 8px; margin: 0 6px; }
+.peaksw-slot .peaksw-note { color: var(--muted); font-size: 12px; }
+.peaksw-slot .chip { font-weight: 600; }
+
+.peaksw-truth { color: var(--accent); }

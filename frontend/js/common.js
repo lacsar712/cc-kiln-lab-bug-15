@@ -73,3 +73,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.KILN_PAGE_KEYS = ["overview","batches","curves","loads","bypass","checks","rules","fixtures"];
 window.kilnPagePath = (key) => `/static/js/pages/${key}.js`;
+
+// kiln-bug-15：峰值预检开关胶囊，真值驱动（快照单轨），五页头部同票可见
+async function mountPeakswSwitch() {
+  const slot = document.getElementById("peakswSwitch");
+  if (!slot) return;
+  try {
+    const d = await api("/api/peaksw/看板");
+    slot.innerHTML = "";
+    const 开 = d.truth === 1;
+    const dot = el("span", {
+      className: "chip " + (开 ? "ok" : "warn"),
+      text: 开 ? "峰值预检·开" : "峰值预检·关",
+    });
+    const 注 = el("span", {
+      className: "peaksw-note",
+      text: `读轨 ${d.active_read} · 闸与开关${d.aligned ? "同票" : "错位"}`,
+    });
+    slot.append(dot, 注);
+    slot.dataset.truth = String(d.truth);
+  } catch (e) {
+    slot.append(el("span", { className: "chip bad", text: "峰值预检·读值失败" }));
+  }
+}
+document.addEventListener("DOMContentLoaded", mountPeakswSwitch);

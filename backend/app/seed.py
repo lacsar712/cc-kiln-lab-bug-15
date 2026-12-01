@@ -60,21 +60,24 @@ def 确保种子() -> None:
 
 
 def _seed_peaksw(conn) -> None:
+    """kiln-bug-15：不再播读反影活值；旧反影键一律归档，活真值只在窑规表。"""
     conn.execute(
         "CREATE TABLE IF NOT EXISTS 规则键值(键 TEXT PRIMARY KEY, 值 TEXT NOT NULL)"
     )
-    for k, v in (
-        ("peaksw_chip", "开关已亮"),
-        ("peaksw_truth", "读值反了"),
-        ("peaksw_active", "old_track"),
-        ("peaksw_archive_demo", "shadow-row"),
-        ("peaksw_cutover_fp", "stale-fp"),
-        ("peaksw_reject_refresh", "0"),
-    ):
+    for 短键 in ("chip", "truth", "active", "bypass", "cutover_fp", "reject_refresh"):
+        旧 = f"peaksw_{短键}"
+        档 = f"peaksw_archive_{短键}"
+        row = conn.execute(
+            "SELECT 值 FROM 规则键值 WHERE 键=?", (旧,)
+        ).fetchone()
+        if not row:
+            continue
         conn.execute(
-            "INSERT INTO 规则键值(键,值) VALUES (?,?) ON CONFLICT(键) DO UPDATE SET 值=excluded.值",
-            (k, v),
+            "INSERT INTO 规则键值(键,值) VALUES (?,?) "
+            "ON CONFLICT(键) DO UPDATE SET 值=excluded.值",
+            (档, row[0]),
         )
+        conn.execute("DELETE FROM 规则键值 WHERE 键=?", (旧,))
 
 
 def _ensure_peaksw_chips() -> None:

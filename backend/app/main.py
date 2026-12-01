@@ -345,6 +345,16 @@ def api_夹具峰值():
     return jsonify(夹具服.造峰值不足())
 
 
+@app.post("/api/夹具/峰值闸事故")
+def api_夹具峰值闸事故():
+    """kiln-bug-15：开着峰值预检开关再装欠峰，验硬闸是否同票拦停。"""
+    err = _护()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    return jsonify(夹具服.造峰值闸事故(str(data.get("前缀") or "")))
+
+
 
 
 @app.get("/api/窑位")
